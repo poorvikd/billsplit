@@ -26,8 +26,9 @@ bp = Blueprint(
     static_url_path="/static",
     template_folder="templates",
 )
-DB_PATH = "billsplit.db"
-SECRET_KEY_PATH = "secret_key.txt"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "billsplit.db")
+SECRET_KEY_PATH = os.path.join(BASE_DIR, "secret_key.txt")
 
 PUBLIC_ENDPOINTS = {"billsplit.login", "billsplit.register", "billsplit.static"}
 
@@ -595,8 +596,8 @@ def analytics():
 
 
 app.register_blueprint(bp)
+init_db()
 
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
