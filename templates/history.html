@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillSplit - History</title>
+  <link rel="stylesheet" href="{{ url_for('billsplit.static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>BillSplit</h1>
+    <nav>
+      <a href="{{ url_for('billsplit.index') }}">New bill</a>
+      <a href="{{ url_for('billsplit.analytics') }}">Analytics</a>
+      <span class="username">{{ current_username }}</span>
+      <form method="POST" action="{{ url_for('billsplit.logout') }}">
+        <button type="submit" class="logout-btn">Log out</button>
+      </form>
+    </nav>
+  </header>
+
+  <main class="history-main">
+    <section class="card">
+      <h2>Saved bills</h2>
+      {% if bills %}
+      <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="Search by name..." />
+        <select id="store-filter">
+          <option value="">All stores</option>
+          {% for store in bills|map(attribute='store')|unique|sort %}
+          <option value="{{ store }}">{{ store }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Store</th>
+            <th>Total</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="bills-body">
+          {% for bill in bills %}
+          <tr data-name="{{ bill['name']|lower }}" data-store="{{ bill['store'] }}" data-id="{{ bill['id'] }}">
+            <td><a href="{{ url_for('billsplit.bill_detail', bill_id=bill['id']) }}">{{ bill['name'] }}</a></td>
+            <td>{{ bill['store'] }}</td>
+            <td>${{ '%.2f'|format(bill['total']) }}</td>
+            <td>{{ bill['created_at'][:10] }}</td>
+            <td class="row-actions">
+              <a href="{{ url_for('billsplit.edit_bill', bill_id=bill['id']) }}" class="icon-btn" title="Edit bill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </a>
+              <button type="button" class="icon-btn danger delete-bill-btn" title="Delete bill" data-id="{{ bill['id'] }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p id="no-results-msg" class="muted" style="display:none;">No bills match your search.</p>
+      {% else %}
+      <p class="muted">No bills saved yet.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>window.API_BASE = "/billsplit";</script>
+  <script src="{{ url_for('billsplit.static', filename='history.js') }}"></script>
+</body>
+</html>

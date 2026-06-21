@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillSplit - {{ bill['name'] }}</title>
+  <link rel="stylesheet" href="{{ url_for('billsplit.static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>BillSplit</h1>
+    <nav>
+      <a href="{{ url_for('billsplit.bills_list') }}">History</a>
+      <a href="{{ url_for('billsplit.analytics') }}">Analytics</a>
+      <a href="{{ url_for('billsplit.edit_bill', bill_id=bill['id']) }}">Edit</a>
+      <a href="{{ url_for('billsplit.index') }}">New bill</a>
+      <span class="username">{{ current_username }}</span>
+      <form method="POST" action="{{ url_for('billsplit.logout') }}">
+        <button type="submit" class="logout-btn">Log out</button>
+      </form>
+    </nav>
+  </header>
+
+  <main class="bill-detail-main">
+    <section class="builder-main">
+      <section class="card">
+        <h2>{{ bill['name'] }} <span class="muted">({{ bill['store'] }})</span></h2>
+        <p class="muted">Saved {{ bill['created_at'][:10] }}</p>
+      </section>
+
+      <section class="card">
+        <h2>Items</h2>
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Price</th>
+              <th>Buyers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td>{{ item['name'] }}</td>
+              <td>${{ '%.2f'|format(item['price']) }}</td>
+              <td>{{ item['buyers']|join(', ') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="summary-header">
+          <h2>Summary</h2>
+          <span class="muted">Tax: ${{ '%.2f'|format(bill['tax']) }} &middot; Tip: ${{ '%.2f'|format(bill['tip']) }}</span>
+        </div>
+        <div class="metric-grid">
+          {% for person in people %}
+          <div class="metric-card" style="border-left-color: var(--p{{ loop.index0 % 8 }}-fg);">
+            <p class="metric-label">{{ person['name'] }}</p>
+            <p class="metric-value">${{ '%.2f'|format(person['split']) }}</p>
+          </div>
+          {% endfor %}
+          <div class="metric-card">
+            <p class="metric-label">Total</p>
+            <p class="metric-value">${{ '%.2f'|format(total) }}</p>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillSplit</title>
+  <link rel="stylesheet" href="{{ url_for('billsplit.static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>BillSplit</h1>
+    <nav>
+      <a href="{{ url_for('billsplit.bills_list') }}">History</a>
+      <a href="{{ url_for('billsplit.analytics') }}">Analytics</a>
+      <span class="username">{{ current_username }}</span>
+      <form method="POST" action="{{ url_for('billsplit.logout') }}">
+        <button type="submit" class="logout-btn">Log out</button>
+      </form>
+    </nav>
+  </header>
+
+  <main class="builder">
+    <section class="card people-panel">
+      <h2>People</h2>
+      <ul id="people-list" class="people-list"></ul>
+      <form id="add-person-form" class="inline-form">
+        <input type="text" id="person-name" placeholder="Name" required />
+        <button type="submit">Add person</button>
+      </form>
+
+      {% if last_bill_people %}
+      <button type="button" id="use-last-bill-btn" class="ghost-btn" data-people="{{ last_bill_people|tojson|forceescape }}">Use people from last bill</button>
+      {% endif %}
+
+      <div class="group-controls">
+        <select id="group-select">
+          <option value="">Load a group...</option>
+        </select>
+        <button type="button" id="save-group-btn" class="ghost-btn">Save as group</button>
+      </div>
+    </section>
+
+    <section class="builder-main">
+      <section class="card">
+        <h2>Add item</h2>
+        <form id="add-item-form" class="item-form">
+          <div class="item-form-row">
+            <input type="text" id="item-name" placeholder="Item name" required />
+            <input type="number" id="item-price" placeholder="Price" step="0.01" min="0" required />
+          </div>
+          <div id="item-buyers" class="buyers-row">
+            <span class="muted">Buyers</span>
+          </div>
+          <button type="submit">Add item</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Items</h2>
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Price</th>
+              <th>Buyers</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="items-body"></tbody>
+        </table>
+        <p id="no-items-msg" class="muted">No items yet.</p>
+      </section>
+
+      <section class="card">
+        <div class="summary-header">
+          <h2>Summary</h2>
+          <div class="extras-inputs">
+            <label class="tax-input">
+              Tax
+              <input type="number" id="tax-input" placeholder="0.00" step="0.01" min="0" value="0" />
+            </label>
+            <label class="tax-input">
+              Tip
+              <input type="number" id="tip-input" placeholder="0.00" step="0.01" min="0" value="0" />
+            </label>
+          </div>
+        </div>
+        <div id="summary-cards" class="metric-grid"></div>
+
+        <form id="save-form" class="save-form">
+          <input type="text" id="bill-name" placeholder="Bill name" required />
+          <input type="text" id="bill-store" placeholder="Store" required />
+          <button type="submit" class="btn-primary" id="save-btn">Save bill</button>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  {% if initial_state %}
+  <script type="application/json" id="initial-state">{{ initial_state|tojson }}</script>
+  {% endif %}
+  <script>window.API_BASE = "/billsplit";</script>
+  <script src="{{ url_for('billsplit.static', filename='app.js') }}"></script>
+</body>
+</html>

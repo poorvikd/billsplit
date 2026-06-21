@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillSplit - Analytics</title>
+  <link rel="stylesheet" href="{{ url_for('billsplit.static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>BillSplit</h1>
+    <nav>
+      <a href="{{ url_for('billsplit.bills_list') }}">History</a>
+      <a href="{{ url_for('billsplit.index') }}">New bill</a>
+      <span class="username">{{ current_username }}</span>
+      <form method="POST" action="{{ url_for('billsplit.logout') }}">
+        <button type="submit" class="logout-btn">Log out</button>
+      </form>
+    </nav>
+  </header>
+
+  <main class="history-main">
+    <div class="metric-grid" style="margin-bottom: 16px;">
+      <div class="metric-card">
+        <p class="metric-label">Bills saved</p>
+        <p class="metric-value">{{ total_bills }}</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Total spent</p>
+        <p class="metric-value">${{ '%.2f'|format(total_spent) }}</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>Spend by store</h2>
+      {% if spend_by_store %}
+      <div class="bar-list">
+        {% for row in spend_by_store %}
+        <div class="bar-row">
+          <span class="bar-label">{{ row['label'] }}</span>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ row['pct'] }}%;"></div></div>
+          <span class="bar-value">${{ '%.2f'|format(row['value']) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">No data yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Spend by month</h2>
+      {% if spend_by_month %}
+      <div class="bar-list">
+        {% for row in spend_by_month %}
+        <div class="bar-row">
+          <span class="bar-label">{{ row['label'] }}</span>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ row['pct'] }}%;"></div></div>
+          <span class="bar-value">${{ '%.2f'|format(row['value']) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">No data yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Lifetime totals by person</h2>
+      {% if spend_by_person %}
+      <div class="bar-list">
+        {% for row in spend_by_person %}
+        <div class="bar-row">
+          <span class="bar-label">{{ row['label'] }}</span>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ row['pct'] }}%;"></div></div>
+          <span class="bar-value">${{ '%.2f'|format(row['value']) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">No data yet.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

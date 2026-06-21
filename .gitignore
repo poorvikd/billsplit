@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+billsplit.db
+secret_key.txt
